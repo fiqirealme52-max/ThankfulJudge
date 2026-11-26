@@ -20,6 +20,9 @@ TEXT = (
 
 
 def main() -> int:
+    if not 1 <= len(TEXT) <= 1000:
+        print(f"entry text must be 1-1000 characters, got {len(TEXT)}", file=sys.stderr)
+        return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output/entry.txt")
     # MAKEFUN_OUTPUT_DIR may be a directory or the full file path.
     if out_dir.endswith(".txt"):
@@ -29,6 +32,11 @@ def main() -> int:
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
+    # Verify the written file round-trips byte-identically.
+    with open(out_path, encoding="utf-8", newline="") as f:
+        if f.read() != TEXT:
+            print("written entry.txt does not match the entry text", file=sys.stderr)
+            return 1
     return 0
 
 
